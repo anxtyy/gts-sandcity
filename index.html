@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAND CITY: Песочный Человек (GTA 2D)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Основной пиксельный холст 480x270 (16:9) -->
+    <canvas id="gameCanvas" width="480" height="270"></canvas>
+
+    <!-- Верхняя панель быстрых кнопок (для мыши и тача) -->
+    <div id="top-controls" class="hidden">
+      <button id="btn-top-mission" class="pixel-btn small" title="Текущая миссия [M]">МИССИЯ</button>
+      <button id="btn-top-pager" class="pixel-btn small" title="Пейджер банды Sandcastle [P]">ПЕЙДЖЕР</button>
+      <button id="btn-top-sound" class="pixel-btn small" title="Звук">ЗВУК: ВКЛ</button>
+      <button id="btn-top-pause" class="pixel-btn small" title="Пауза [Esc]">ПАУЗА</button>
+    </div>
+
+    <!-- Сенсорное управление для телефонов -->
+    <div id="touch-controls" class="hidden">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-stick"></div>
+        </div>
+      </div>
+      <div id="action-buttons">
+        <button id="btn-touch-pager" class="touch-btn pager">ПЕЙДЖЕР</button>
+        <button id="btn-touch-act" class="touch-btn act">ДЕЙСТВИЕ</button>
+        <button id="btn-touch-hit" class="touch-btn hit">УДАР</button>
+      </div>
+    </div>
+
+    <!-- Главное меню -->
+    <div id="screen-menu" class="overlay-screen">
+      <div class="gta-box">
+        <div class="gta-badge">TOP-DOWN CRIME EDITION</div>
+        <h1 class="gta-title">SAND CITY</h1>
+        <p class="gta-subtitle">Хроники Песочного Человека</p>
+        <div class="menu-buttons">
+          <button id="btn-new-game" class="pixel-btn primary">НОВАЯ ИГРА</button>
+          <button id="btn-continue" class="pixel-btn" disabled>ПРОДОЛЖИТЬ</button>
+          <button id="btn-toggle-touch-menu" class="pixel-btn small">ТАЧ-УПРАВЛЕНИЕ: АВТО</button>
+        </div>
+        <div class="controls-hint">
+          <b>ПК:</b> WASD/Стрелки — ход | E — действие | Пробел/ЛКМ — удар | P — пейджер | Esc — пауза<br />
+          <b>Телефон:</b> джойстик слева, кнопки действий справа
+        </div>
+      </div>
+    </div>
+
+    <!-- Экран брифинга / диалога в стиле GTA 1-2 -->
+    <div id="screen-briefing" class="overlay-screen hidden">
+      <div class="gta-box briefing-box">
+        <div class="briefing-header">
+          <span id="briefing-tag">ВХОДЯЩИЙ ВЫЗОВ // ПЕЙДЖЕР</span>
+          <span id="briefing-reward" class="reward-tag">НАГРАДА: 0 SM</span>
+        </div>
+        <h2 id="briefing-title">НАЗВАНИЕ МИССИИ</h2>
+        <div id="briefing-text" class="briefing-body">Текст брифинга...</div>
+        <div id="briefing-objective" class="briefing-goal">ЦЕЛЬ: ...</div>
+        <button id="btn-briefing-ok" class="pixel-btn primary">ПРИНЯТО [E / ПРОБЕЛ]</button>
+      </div>
+    </div>
+
+    <!-- Интерфейс пейджера (Банда Sandcastle) -->
+    <div id="screen-pager" class="overlay-screen hidden">
+      <div class="gta-box pager-box">
+        <div class="pager-header">
+          <span>📟 ПЕЙДЖЕР // БАНДА «SANDCASTLE»</span>
+          <button id="btn-pager-close" class="pixel-btn small">X</button>
+        </div>
+        <div class="pager-stats">
+          <div>Баланс: <b id="pager-sm">0 SM</b></div>
+          <div>Бойцы банды: <b id="pager-workers">0 / 10</b></div>
+          <div>Добыча в день: <b id="pager-rate">0 кг/день</b></div>
+          <div>Песок на складе: <b id="pager-warehouse">0.00 кг</b></div>
+        </div>
+        <p class="pager-desc">
+          Каждый нанятый бегунок банды <b>Sandcastle</b> ворует <b>1.5–2.0 кг</b> песка за сутки и сбрасывает на твой склад у дома в SandFlats.
+        </p>
+        <div id="pager-alert" class="pager-alert"></div>
+        <div class="pager-actions">
+          <button id="btn-hire-worker" class="pixel-btn primary">НАНЯТЬ БОЙЦА (200 SM)</button>
+          <button id="btn-pay-tribute" class="pixel-btn danger hidden">ВЫПЛАТИТЬ ДАНЬ БАНДЕ (300 SM)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Меню паузы -->
+    <div id="screen-pause" class="overlay-screen hidden">
+      <div class="gta-box">
+        <h2>ПАУЗА</h2>
+        <div id="pause-stats" class="pause-summary"></div>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="pixel-btn primary">ВЕРНУТЬСЯ В ИГРУ</button>
+          <button id="btn-save-now" class="pixel-btn">СОХРАНИТЬ ПРОГРЕСС</button>
+          <button id="btn-toggle-touch-pause" class="pixel-btn small">ТАЧ-КНОПКИ: АВТО</button>
+          <button id="btn-exit-menu" class="pixel-btn danger">В ГЛАВНОЕ МЕНЮ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Экран конца игры / Финала -->
+    <div id="screen-end" class="overlay-screen hidden">
+      <div class="gta-box">
+        <h2 id="end-title">ИГРА ОКОНЧЕНА</h2>
+        <p id="end-text" class="briefing-body"></p>
+        <div id="end-stats" class="pause-summary"></div>
+        <div class="menu-buttons">
+          <button id="btn-end-load" class="pixel-btn">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button>
+          <button id="btn-end-restart" class="pixel-btn primary">НАЧАТЬ ЗАНОВО</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
